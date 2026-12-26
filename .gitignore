@@ -1,0 +1,19 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local SDK path
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.DS_Store
+
+# Signing & built artifacts
+*.jks
+*.keystore
+*.apk
+*.aab
