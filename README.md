@@ -13,7 +13,7 @@ Interactive multi-touch neon particle, ripple, fireworks, and aurora visualizer 
 
 ## Build
 ```bash
-gradle assembleDebug --no-daemon
+./gradlew assembleDebug --no-daemon
 ```
 Output APK: `app/build/outputs/apk/debug/NeonPulse-1.0.0.apk`
 
@@ -21,12 +21,3 @@ Output APK: `app/build/outputs/apk/debug/NeonPulse-1.0.0.apk`
 ```bash
 adb install -r app/build/outputs/apk/debug/NeonPulse-1.0.0.apk
 ```
-
-## Signing & Auto Release
-- Local builds automatically load `~/.android-keys/neonpulse/neonpulse.env` when `KEYSTORE_FILE` is not set (falling back to debug signing if absent).
-- Release signing in GitHub Actions uses repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD`.
-- Build a signed release APK locally:
-  ```bash
-  ./gradlew assembleRelease --no-daemon
-  ```
-- Pushing a `v*` tag (or running the **Build & Release Android APK** workflow manually with `create_release` enabled) automatically builds the signed APK, generates a SHA-256 checksum, and publishes a GitHub Release.
