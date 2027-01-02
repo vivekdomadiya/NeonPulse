@@ -4,6 +4,34 @@ plugins {
 
 val appVersionName = "1.0.0"
 
+// Load local signing env file when env vars are not already provided (e.g. local Termux builds).
+val localSigningEnv = mutableMapOf<String, String>()
+if (System.getenv("KEYSTORE_FILE").isNullOrBlank()) {
+    val envFile = file("${System.getProperty("user.home")}/.android-keys/neonpulse/neonpulse.env")
+    if (envFile.exists()) {
+        envFile.forEachLine { rawLine ->
+            val line = rawLine.trim()
+            if (line.isNotEmpty() && !line.startsWith("#") && '=' in line) {
+                val (key, value) = line.split("=", limit = 2)
+                localSigningEnv[key.trim()] = value.trim().removeSurrounding("\"").removeSurrounding("'")
+            }
+        }
+    }
+}
+
+fun signingValue(name: String): String? =
+    System.getenv(name)?.takeIf { it.isNotBlank() } ?: localSigningEnv[name]?.takeIf { it.isNotBlank() }
+
+val releaseKeystoreFile = signingValue("KEYSTORE_FILE")?.let { file(it) }
+val releaseKeystorePassword = signingValue("KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingValue("KEY_ALIAS")
+val releaseKeyPassword = signingValue("KEY_PASSWORD")
+val hasReleaseSigning = releaseKeystoreFile != null &&
+    releaseKeystoreFile.exists() &&
+    releaseKeystorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
+
 android {
     namespace = "com.vivekdomadiya.neonpulse"
     compileSdk = 36
@@ -16,9 +44,32 @@ android {
         versionName = appVersionName
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+        debug {
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
